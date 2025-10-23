@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --header-height: 60px;
+            --tab-bar-height: 40px;
+            --footer-height: 40px;
+            --google-blue: #4285F4;
+            --google-red: #EA4335;
+            --google-yellow: #FBBC05;
+            --google-green: #34A853;
+            --search-bar-border-color: #dfe1e5;
+            --search-bar-border-color-hover: #c6c6c6;
+            --search-bar-bg: #fff;
+            --text-color-primary: #202124;
+            --text-color-secondary: #5f6368;
+            --link-color: #1a0dab;
+            --link-color-visited: #609;
+            --url-color: #006621;
+            --panel-bg: #fff;
+            --panel-border: #dadce0;
+            --button-bg: #f8f9fa;
+            --button-border: #f8f9fa;
+            --button-text: #3c4043;
+            --button-hover-border: #dadce0;
+            --button-hover-text: #202124;
+            --footer-bg: #f2f2f2;
+            --footer-text: #70757a;
+            --tab-bg: #f1f3f4;
+            --tab-bg-active: #fff;
+            --tab-border: #dfe1e5;
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif; display: flex; flex-direction: column;
+            min-height: 100vh; background-color: #fff; color: var(--text-color-primary);
+            margin: 0; transition: background-color 0.3s, color 0.3s; overflow: hidden;
+        }
+        body.dark {
+            background-color: #202124; color: #bdc1c6; 
+            --search-bar-border-color: #5f6368; --search-bar-border-color-hover: #9aa0a6;
+            --search-bar-bg: #303134; --text-color-primary: #e8eaed;
+            --text-color-secondary: #9aa0a6; --link-color: #8ab4f8; 
+            --url-color: #57a065; --panel-bg: #3c4043; --panel-border: #5f6368;
+            --button-bg: #303134; --button-border: #303134; --button-text: #e8eaed;
+            --button-hover-border: #5f6368; --button-hover-text: #e8eaed;
+            --footer-bg: #171717; --footer-text: #9aa0a6;
+            --tab-bg: #202124; --tab-bg-active: #303134; --tab-border: #3c4043;
+        }
+
+        .header {
+            width: 100%; height: var(--header-height); padding: 0 1rem; 
+            background-color: var(--search-bar-bg); 
+            border-bottom: 1px solid var(--search-bar-border-color);
+            display: flex; justify-content: space-between; align-items: center;
+            position: fixed; top: 0; left: 0; z-index: 200;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        body.dark .header { background-color: #202124; border-bottom-color: #3c4043; }
+        .header-left { display: flex; align-items: center; }
+        .lumina-header-logo {
+            font-family: 'Google Sans', Arial, sans-serif; font-size: 1.375rem;
+            font-weight: 500; text-decoration: none; padding-right: 1rem;
+            color: var(--text-color-secondary);
+        }
+         body.dark .lumina-header-logo { color: #e8eaed; }
+        .lumina-header-logo .char-L { color: var(--google-blue); } .lumina-header-logo .char-u { color: var(--google-red); }
+        .lumina-header-logo .char-m { color: var(--google-yellow); } .lumina-header-logo .char-i { color: var(--google-blue); }
+        .lumina-header-logo .char-n { color: var(--google-green); } .lumina-header-logo .char-a { color: var(--google-red); }
+        .header-search-bar-container { flex-grow: 1; max-width: 690px; margin: 0 1rem; display: none; }
+        .header-icons { display: flex; align-items: center; gap: 0.25rem; }
+        .header-link {
+            font-size: 0.8125rem; text-decoration: none; color: var(--text-color-secondary);
+            padding: 0.5rem 0.75rem; border-radius: 4px;
+        }
+        .header-link:hover { background-color: rgba(0,0,0,0.05); text-decoration: underline; }
+        body.dark .header-link { color: #bdc1c6; }
+        body.dark .header-link:hover { background-color: rgba(255,255,255,0.1); }
+        .icon-button {
+            background: none; border: none; padding: 0.625rem; border-radius: 50%; cursor: pointer;
+            color: var(--text-color-secondary);
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .icon-button:hover { background-color: rgba(0,0,0,0.05); }
+        body.dark .icon-button { color: #bdc1c6; }
+        body.dark .icon-button:hover { background-color: rgba(255,255,255,0.1); }
+        .icon-button svg { width: 24px; height: 24px; display: block; }
+        #accountIconLoggedIn {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Google Sans', Arial, sans-serif; font-size: 16px; font-weight: 500;
+            color: white; text-transform: uppercase; cursor: pointer;
+        }
+
+        .panel {
+            position: absolute; top: calc(var(--header-height) - 5px); right: 1rem;
+            background-color: var(--panel-bg); border-radius: 8px;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 2px 6px 2px rgba(60,64,67,0.15); 
+            padding: 1rem; z-index: 210; display: none; min-width: 280px; max-width: 360px;
+            border: 1px solid var(--panel-border);
+        }
+        .panel-title { font-size: 1rem; font-weight: 500; margin-bottom: 1rem; color: var(--text-color-primary); }
+        .app-launcher-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+        .app-item {
+            display: flex; flex-direction: column; align-items: center; padding: 0.75rem 0.5rem;
+            border-radius: 8px; text-decoration: none; color: var(--text-color-primary); font-size: 0.875rem;
+        }
+        .app-item:hover { background-color: rgba(0,0,0,0.05); }
+        body.dark .app-item:hover { background-color: rgba(255,255,255,0.08); }
+        .app-item svg { width: 32px; height: 32px; margin-bottom: 0.5rem; color: var(--text-color-secondary); }
+        
+        .tab-bar {
+            width: 100%; height: var(--tab-bar-height); background-color: var(--tab-bg);
+            display: flex; align-items: flex-end; 
+            padding: 0 0.5rem; overflow-x: auto; overflow-y: hidden;
+            position: fixed; top: var(--header-height); left: 0; z-index: 190;
+            border-bottom: 1px solid var(--tab-border);
+        }
+        .tab-item {
+            display: flex; align-items: center; padding: 0.5rem 0.75rem; margin-right: 1px;
+            background-color: var(--tab-bg); border: 1px solid var(--tab-border);
+            border-bottom: none; border-top-left-radius: 6px; border-top-right-radius: 6px;
+            font-size: 0.8125rem; color: var(--text-color-secondary);
+            cursor: pointer; white-space: nowrap; max-width: 200px; 
+            position: relative; bottom: -1px; 
+        }
+        .tab-item.active {
+            background-color: var(--tab-bg-active); color: var(--text-color-primary);
+            border-bottom-color: var(--tab-bg-active); 
+            font-weight: 500;
+        }
+        body.dark .tab-item { color: #9aa0a6; }
+        body.dark .tab-item.active { color: #e8eaed; }
+
+        .tab-title { flex-grow: 1; overflow: hidden; text-overflow: ellipsis; margin-right: 0.5rem;}
+        .tab-close-button {
+            background: none; border: none; color: var(--text-color-secondary);
+            padding: 0.25rem; line-height: 1; border-radius: 50%;
+        }
+        .tab-close-button:hover { background-color: rgba(0,0,0,0.1); }
+        body.dark .tab-close-button:hover { background-color: rgba(255,255,255,0.2); }
+        .add-tab-button {
+            padding: 0.5rem; margin-left: 0.25rem; margin-bottom: 1px; 
+        }
+
+        .main-content-area {
+            padding-top: calc(var(--header-height) + var(--tab-bar-height)); 
+            width: 100%; flex-grow: 1; display: flex; flex-direction: column; align-items: center;
+            padding-bottom: var(--footer-height); box-sizing: border-box;
+            overflow-y: auto; 
+        }
+        body.dark .main-content-area { /* Diagnostic */
+            background-color: #202124; 
+        }
+        
+        .view-container { 
+            display: none; flex-direction: column; align-items: center;
+            width: 100%; height: 100%; 
+        }
+        body.dark .view-container { /* Diagnostic */
+            background-color: #202124;
+        }
+        .view-container.active { display: flex; }
+        
+        #searchPageContainer { justify-content: center; padding-bottom: 5vh; }
+
+        .lumina-logo {
+            font-family: 'Google Sans', Arial, sans-serif; font-size: 6rem; 
+            font-weight: 400; margin-bottom: 2rem; text-align: center; letter-spacing: -0.5px;
+        }
+        .lumina-logo .char-L { color: var(--google-blue); } .lumina-logo .char-u { color: var(--google-red); }
+        .lumina-logo .char-m { color: var(--google-yellow); } .lumina-logo .char-i { color: var(--google-blue); }
+        .lumina-logo .char-n { color: var(--google-green); } .lumina-logo .char-a { color: var(--google-red); }
+        body.dark .lumina-logo span { filter: brightness(1.1); }
+
+        .search-bar-wrapper { width: 100%; max-width: 584px; margin: 0 auto; padding: 0 0.5rem; }
+        .search-input-container {
+            display: flex; align-items: center; background-color: var(--search-bar-bg);
+            border: 1px solid var(--search-bar-border-color); border-radius: 24px; 
+            height: 46px; padding: 0 0.5rem 0 1rem;
+        }
+        .search-input-container:hover, .search-input-container:focus-within {
+            border-color: var(--search-bar-border-color-hover);
+            box-shadow: 0 1px 6px rgba(32,33,36,0.28);
+        }
+        body.dark .search-input-container:hover, body.dark .search-input-container:focus-within {
+             box-shadow: 0 1px 6px rgba(0,0,0,0.6);
+        }
+        #searchInput, #headerSearchInput {
+            flex-grow: 1; border: none; outline: none; background: transparent;
+            font-size: 1rem; color: var(--text-color-primary);
+        }
+        #searchInput::placeholder, #headerSearchInput::placeholder { color: var(--text-color-secondary); }
+        .search-bar-icon { padding: 0 0.5rem; color: var(--text-color-secondary); cursor: pointer; }
+        .search-bar-icon svg { width: 20px; height: 20px; }
+        
+        .search-buttons-container { margin-top: 1.875rem; display: flex; justify-content: center; gap: 0.75rem; }
+        .search-action-button {
+            background-color: var(--button-bg); border: 1px solid var(--button-border);
+            border-radius: 4px; color: var(--button-text);
+            font-family: 'Roboto', Arial, sans-serif; font-size: 0.875rem; 
+            margin: 11px 4px; padding: 0 16px; line-height: 27px; height: 36px;
+            min-width: 54px; text-align: center; cursor: pointer; user-select: none;
+        }
+        .search-action-button:hover {
+            border-color: var(--button-hover-border); box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            color: var(--button-hover-text);
+        }
+        
+        #resultsPageContainer { padding: 1rem 0; }
+        .results-content-wrapper { max-width: 650px; margin-left: 160px; }
+        @media (max-width: 900px) { .results-content-wrapper { margin-left: 2rem; margin-right: 1rem; } }
+        @media (max-width: 600px) { .results-content-wrapper { margin-left: 1rem; margin-right: 1rem; } }
+
+        .result-item { margin-bottom: 1.75rem; }
+        .result-item a { text-decoration: none; }
+        .result-item a:hover .result-title { text-decoration: underline; }
+        .result-url-breadcrumb { font-size: 0.875rem; color: var(--text-color-secondary); padding-bottom: 2px; word-break: break-all; }
+        .result-title { font-size: 1.25rem; font-weight: 400; color: var(--link-color); line-height: 1.3; margin-bottom: 3px; }
+        .result-snippet { font-size: 0.875rem; color: var(--text-color-secondary); line-height: 1.57; word-wrap: break-word; }
+
+        .loader {
+            border: 4px solid #f3f3f3; border-top: 4px solid var(--google-blue); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 20px auto;
+        }
+        body.dark .loader { border: 4px solid #5f6368; border-top: 4px solid var(--google-blue); }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .message-box {
+            position: fixed; top: calc(var(--header-height) + 10px); left: 50%; transform: translateX(-50%); background-color: #fefcdd; border: 1px solid #f7e096; color: #202124; padding: 10px 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000; display: none; font-size: 0.875rem;
+        }
+        body.dark .message-box { background-color: #5f6368; border-color: #9aa0a6; color: #e8eaed; }
+        
+        .account-panel input {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--search-bar-border-color); border-radius: 4px; margin-bottom: 0.75rem; box-sizing: border-box; font-size: 0.875rem;
+        }
+        body.dark .account-panel input { background-color: #202124; border-color: var(--search-bar-border-color-hover); color: #e8eaed; }
+        .account-panel button {
+            width: auto; padding: 0.5rem 1rem; background-color: var(--google-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem;
+        }
+        .account-panel button:hover { background-color: #357ae8; }
+        #signOutButton { background-color: var(--google-red); } #signOutButton:hover { background-color: #d03322; }
+        #loggedInEmail, #loggedInUserId { font-size: 0.875rem; margin-bottom: 0.5rem; word-break: break-all; }
+        #loggedInUserId { color: var(--text-color-secondary); }
+
+        .settings-panel-section { margin-bottom: 1.5rem; }
+        .settings-panel-section h3 { font-size: 0.875rem; font-weight: 500; color: var(--text-color-secondary); margin-bottom: 0.75rem; border-bottom: 1px solid var(--panel-border); padding-bottom: 0.5rem; }
+        .settings-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.875rem; }
+        .settings-item label { color: var(--text-color-primary); }
+        .settings-item select, .settings-item .mock-link {
+            font-size: 0.875rem; color: var(--google-blue); background: none; border: none; cursor: pointer;
+        }
+        body.dark .settings-item select, body.dark .settings-item .mock-link { color: var(--link-color); }
+        .settings-item .mock-link:hover { text-decoration: underline; }
+        .toggle-switch { position: relative; display: inline-block; width: 34px; height: 20px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 20px; }
+        .slider:before { position: absolute; content: ""; height: 12px; width: 12px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--google-blue); }
+        input:checked + .slider:before { transform: translateX(14px); }
+        body.dark input:checked + .slider { background-color: var(--link-color); }
+
+        .app-view-content { padding: 2rem; text-align: left; width: 100%; max-width: 1000px; margin: 0 auto;}
+        .app-view-content h2 { font-family: 'Google Sans', Arial, sans-serif; font-size: 1.75rem; font-weight: 500; margin-bottom: 1.5rem; color: var(--text-color-primary); }
+        .app-view-content p { font-size: 1rem; color: var(--text-color-secondary); margin-bottom: 1rem; }
+        .placeholder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .placeholder-item { background-color: var(--button-bg); border: 1px solid var(--panel-border); border-radius: 8px; padding: 1.5rem; display:flex; flex-direction:column; justify-content:space-between; font-size:0.9rem; color: var(--text-color-secondary); min-height: 120px;}
+        .placeholder-item-title { font-weight: 500; color: var(--text-color-primary); margin-bottom: 0.5rem;}
+
+        .footer {
+            width: 100%; height: var(--footer-height);
+            background-color: var(--footer-bg);
+            border-top: 1px solid var(--panel-border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; font-size: 0.875rem; color: var(--footer-text);
+            position: fixed; bottom: 0; left: 0; z-index: 100;
+        }
+        .footer a { color: var(--footer-text); text-decoration: none; margin: 0 0.75rem; }
+        .footer a:hover { text-decoration: underline; }
+        body.dark .footer { border-top-color: #3c4043; }
+
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+             <a href="#" id="luminaHeaderLogoLink" class="lumina-header-logo">
+                <span class="char-L">L</span><span class="char-u">u</span><span class="char-m">m</span><span class="char-i">i</span><span class="char-n">n</span><span class="char-a">a</span>
+            </a>
+            <div class="header-search-bar-container" id="headerSearchBarContainer">
+                 <div class="search-input-container">
+                    <div class="search-bar-icon">
+                        <svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+                    </div>
+                    <input type="text" id="headerSearchInput" title="Search">
+                </div>
+            </div>
+        </div>
+        <div class="header-icons">
+            <a href="#" id="headerLinkMail" class="header-link">Mail</a>
+            <a href="#" id="headerLinkImages" class="header-link">Images</a>
+            <button id="settingsButton" class="icon-button" title="Settings">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.646.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 0 1 0 1.905c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 0 1-.22.128c-.333.183-.582.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.759 6.759 0 0 1 0-1.905c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" /></svg>
+            </button>
+            <button id="appLauncherButton" class="icon-button" title="Lumina apps">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="6.5" cy="6.5" r="1.5"/><circle cx="12" cy="6.5" r="1.5"/><circle cx="17.5" cy="6.5" r="1.5"/>
+                    <circle cx="6.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="17.5" cy="12" r="1.5"/>
+                    <circle cx="6.5" cy="17.5" r="1.5"/><circle cx="12" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/>
+                </svg>
+            </button>
+            <button id="accountButton" class="icon-button" title="Account">
+                <svg id="accountIconDefault" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8"> <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                </svg>
+                <div id="accountIconLoggedIn" style="display: none;"></div> </button>
+        </div>
+    </header>
+
+    <div class="tab-bar" id="tabBar">
+        <button id="addTabButton" class="icon-button add-tab-button" title="New Tab">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+        </button>
+    </div>
+
+    <div id="appLauncherPanel" class="panel">
+        <p class="panel-title">Lumina Apps</p> <div class="app-launcher-grid"></div>
+    </div>
+    <div id="accountPanel" class="panel">
+        <p class="panel-title" id="accountPanelTitle">Sign In</p>
+        <div id="accountSignInView">
+            <input type="email" id="accountEmailInput" placeholder="Email or phone">
+            <div class="mt-4 text-right"> <button id="addAccountButton">Next</button> </div>
+        </div>
+        <div id="accountLoggedInView" style="display:none;">
+            <div class="flex items-center mb-4">
+                <div id="loggedInUserIconLarge" class="w-10 h-10 rounded-full flex items-center justify-center text-white text-xl font-medium mr-3"></div>
+                <p id="loggedInEmail" class="font-medium"></p>
+            </div>
+            <p id="loggedInUserId" class="text-xs"></p>
+            <a href="#" class="block text-sm text-[var(--google-blue)] dark:text-[var(--link-color)] hover:underline my-2">Manage your Lumina Account</a>
+            <button id="signOutButton" class="w-full mt-4 py-2">Sign Out</button>
+        </div>
+    </div>
+    <div id="settingsPanel" class="panel">
+        <p class="panel-title">Settings</p>
+        <div class="settings-panel-section">
+            <h3>Search settings</h3>
+            <div class="settings-item">
+                <label for="safeSearchToggle">SafeSearch</label>
+                <label class="toggle-switch"> <input type="checkbox" id="safeSearchToggle" checked> <span class="slider"></span> </label>
+            </div>
+            <div class="settings-item">
+                <label for="resultsPerPageSelect">Results per page</label>
+                <select id="resultsPerPageSelect" class="border-none focus:ring-0 bg-transparent dark:bg-transparent"> <option value="10">10</option> <option value="20">20</option> <option value="50">50</option> </select>
+            </div>
+             <div class="settings-item"> <a href="#" class="mock-link">Advanced search</a> </div>
+             <div class="settings-item"> <a href="#" class="mock-link">Search activity</a> </div>
+        </div>
+        <div class="settings-panel-section">
+            <h3>Appearance</h3>
+            <div class="settings-item"> <button id="switchToLightButton" class="w-full text-left p-0 bg-transparent border-none hover:underline">Light theme</button> </div>
+            <div class="settings-item"> <button id="switchToDarkButton" class="w-full text-left p-0 bg-transparent border-none hover:underline">Dark theme</button> </div>
+            <div class="settings-item"> <button id="switchToSystemButton" class="w-full text-left p-0 bg-transparent border-none hover:underline">Device theme</button> </div>
+        </div>
+        <div class="settings-panel-section">
+            <h3>Language & Region</h3>
+            <div class="settings-item"> <label>Language</label> <a href="#" class="mock-link">English</a> </div>
+            <div class="settings-item"> <label>Region</label> <a href="#" class="mock-link">Current Region</a> </div>
+        </div>
+        <div class="settings-panel-section">
+            <h3>Your data in Lumina</h3>
+            <div class="settings-item"> <a href="#" class="mock-link">Search history</a> </div>
+            <div class="settings-item"> <a href="#" class="mock-link">Lumina activity</a> </div>
+            <div class="settings-item"> <a href="#" class="mock-link">Ad settings</a> </div>
+            <div class="settings-item"> <a href="#" class="mock-link">Personal info</a> </div>
+        </div>
+    </div>
+
+    <main class="main-content-area" id="mainContentArea">
+        </main>
+
+    <footer class="footer" id="pageFooter">
+        <div class="footer-left">
+            <a href="#">About</a>
+            <a href="#">Advertising</a>
+            <a href="#">Business</a>
+            <a href="#">How Search works</a>
+        </div>
+        <div class="footer-right">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#" id="footerSettingsLink">Settings</a>
+        </div>
+    </footer>
+
+    <div id="messageBox" class="message-box"></div>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Firebase Configuration ---
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { apiKey: "YOUR_API_KEY_REPLACE_ME", authDomain: "YOUR_PROJECT_ID.firebaseapp.com", projectId: "YOUR_PROJECT_ID_REPLACE_ME" }; // Ensure this is correctly populated
+        let app;
+        let auth;
+        let db;
+        try {
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+        } catch (e) {
+            console.error("Firebase initialization error:", e);
+            // Attempt to show an alert, though it might not work in all iframe contexts
+            try { alert("Could not initialize Firebase. App functionality will be limited. Check console for details and ensure Firebase config is correct."); } catch (alertError) { console.error("Alert failed:", alertError); }
+        }
+        
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'lumina-default-app';
+        let userId = null;
+        let isAuthReady = false;
+
+        // --- DOM Elements (ensure all are correctly selected) ---
+        const header = document.querySelector('.header');
+        const tabBarEl = document.getElementById('tabBar');
+        const mainContentArea = document.getElementById('mainContentArea');
+        const pageFooter = document.getElementById('pageFooter');
+
+        const headerIcons = {
+            settings: document.getElementById('settingsButton'),
+            appLauncher: document.getElementById('appLauncherButton'),
+            account: document.getElementById('accountButton'),
+        };
+        const panels = {
+            appLauncher: document.getElementById('appLauncherPanel'),
+            account: document.getElementById('accountPanel'),
+            settings: document.getElementById('settingsPanel'),
+        };
+        const accountIconDefault = document.getElementById('accountIconDefault');
+        const accountIconLoggedIn = document.getElementById('accountIconLoggedIn');
+        const loggedInUserIconLarge = document.getElementById('loggedInUserIconLarge');
+        const accountEmailInput = document.getElementById('accountEmailInput');
+        const addAccountButton = document.getElementById('addAccountButton');
+        const signOutButton = document.getElementById('signOutButton');
+        const accountPanelTitle = document.getElementById('accountPanelTitle');
+        const accountSignInView = document.getElementById('accountSignInView');
+        const accountLoggedInView = document.getElementById('accountLoggedInView');
+        const loggedInEmailDisplay = document.getElementById('loggedInEmail');
+        const loggedInUserIdDisplay = document.getElementById('loggedInUserId');
+        
+        const switchToLightButton = document.getElementById('switchToLightButton');
+        const switchToDarkButton = document.getElementById('switchToDarkButton');
+        const switchToSystemButton = document.getElementById('switchToSystemButton');
+        
+        const luminaHeaderLogoLink = document.getElementById('luminaHeaderLogoLink');
+        const headerSearchBarContainer = document.getElementById('headerSearchBarContainer');
+        const headerSearchInput = document.getElementById('headerSearchInput');
+        const addTabButton = document.getElementById('addTabButton');
+        
+        const messageBox = document.getElementById('messageBox');
+        const footerSettingsLink = document.getElementById('footerSettingsLink');
+        
+        let currentOpenPanel = null;
+        let loggedInUserEmailSimulated = null;
+        
+        let tabs = [];
+        let activeTabId = null;
+        let nextTabId = 1;
+
+        const mockApps = [ 
+            { id: 'mail', name: 'Mail', icon: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" /></svg>', link: '#' },
+            { id: 'images', name: 'Images', icon: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.158 0a.225.225 0 0 1 .225.225V8.7a.225.225 0 0 1-.225.225h-.001a.225.225 0 0 1-.225-.225V8.475a.225.225 0 0 1 .225-.225Z" /></svg>', link: '#'},
+            { id: 'drive', name: 'Drive', icon: '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" /></svg>', link: '#' },
+        ];
+        
+        const geminiApiKey = ""; 
+        const geminiApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+
+        // --- Authentication ---
+        if (auth) { 
+            onAuthStateChanged(auth, async (user) => { 
+                console.log("Auth state changed. User:", user);
+                if (user) {
+                    userId = user.uid;
+                    const userProfileDocRef = doc(db, `artifacts/${appId}/users/${userId}/lumina_profile/main`);
+                    try {
+                        const userDocSnap = await getDoc(userProfileDocRef);
+                        if (userDocSnap.exists() && userDocSnap.data().simulatedEmail) {
+                            loggedInUserEmailSimulated = userDocSnap.data().simulatedEmail;
+                        }
+                    } catch (e) { console.error("Error fetching user data:", e); }
+                } else {
+                    userId = crypto.randomUUID(); 
+                    loggedInUserEmailSimulated = null;
+                }
+                isAuthReady = true;
+                updateAccountUI();
+                if (tabs.length === 0) {
+                    createNewTab({ type: 'search-home', title: 'Lumina Search' });
+                }
+            });
+        } else {
+            isAuthReady = true; 
+            userId = crypto.randomUUID();
+            updateAccountUI(); 
+            if (tabs.length === 0) {
+                createNewTab({ type: 'search-home', title: 'Lumina Search' });
+            }
+             showMessage("Firebase not available. Account features disabled.", 5000);
+        }
+
+        async function initializeAuth() { 
+            if (!auth) { 
+                console.warn("Skipping Firebase auth initialization as Firebase app failed to init.");
+                isAuthReady = true;
+                userId = crypto.randomUUID();
+                updateAccountUI();
+                return;
+            }
+            console.log("Initializing Auth...");
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase Auth Error:", error);
+                userId = crypto.randomUUID(); 
+                isAuthReady = true; 
+                updateAccountUI(); 
+                showMessage("Authentication failed. Features might be limited.", 5000);
+            }
+        }
+
+        // --- View Management ---
+        function switchView(tabId) {
+            try {
+                const tab = tabs.find(t => t.id === tabId);
+                if (!tab) {
+                    console.warn("SwitchView: Tab not found", tabId);
+                    if (tabs.length > 0) activateTab(tabs[0].id); 
+                    else createNewTab({ type: 'search-home', title: 'Lumina Search' });
+                    return;
+                }
+
+                activeTabId = tabId;
+                if (!mainContentArea) { console.error("mainContentArea is null in switchView"); return; }
+                mainContentArea.innerHTML = ''; 
+                
+                const viewContainer = document.createElement('div');
+                viewContainer.className = 'view-container active'; 
+                viewContainer.id = `view-${tab.id}`;
+
+                if (!headerSearchBarContainer) { console.error("headerSearchBarContainer is null in switchView"); }
+                else { headerSearchBarContainer.style.display = 'none'; }
+
+                if (tab.type === 'search-home') {
+                    viewContainer.innerHTML = `
+                        <div id="searchPageContainer-${tab.id}" class="search-page-container active" style="justify-content: center; padding-bottom: 5vh;">
+                            <div class="lumina-logo">
+                                <span class="char-L">L</span><span class="char-u">u</span><span class="char-m">m</span><span class="char-i">i</span><span class="char-n">n</span><span class="char-a">a</span>
+                            </div>
+                            <div class="search-bar-wrapper">
+                                <div class="search-input-container">
+                                    <div class="search-bar-icon">
+                                        <svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
+                                    </div>
+                                    <input type="text" id="pageSearchInput-${tab.id}" class="pageSearchInput" title="Search" placeholder="Search Lumina or type a URL" value="${tab.query || ''}">
+                                    <div class="search-bar-icon" title="Search by voice (not implemented)">
+                                        <svg focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#4285f4" d="m12 15c1.66 0 3-1.34 3-3v-6c0-1.66-1.34-3-3-3s-3 1.34-3 3v6c0 1.66 1.34 3 3 3z"></path><path fill="#34a853" d="m11 18.08h2v3.92h-2z"></path><path fill="#fbbc05" d="m7.05 16.87c-1.27-1.27-2.05-2.98-2.05-4.87h2c0 1.45 0.56 2.79 1.57 3.81z"></path><path fill="#ea4335" d="m12 16.93a4.97 4.97 0 0 1 -4.95-4.95h-2c0 2.76 1.99 5.07 4.65 5.59v3.42h2v-3.42c2.66-0.52 4.65-2.83 4.65-5.59h-2a4.97 4.97 0 0 1 -4.95 4.95z"></path></svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="search-buttons-container">
+                                <button class="search-action-button pageSearchButton">Lumina Search</button>
+                                <button class="search-action-button pageFeelingLuckyButton">I'm Feeling Lucky</button>
+                            </div>
+                        </div>`;
+                    document.title = "Lumina";
+                    const pageSearchInput = viewContainer.querySelector(`#pageSearchInput-${tab.id}`); 
+                    if(pageSearchInput) pageSearchInput.focus();
+                    const pageSearchButton = viewContainer.querySelector('.pageSearchButton');
+                    const pageFeelingLuckyButton = viewContainer.querySelector('.pageFeelingLuckyButton');
+                    if(pageSearchButton && pageSearchInput) pageSearchButton.addEventListener('click', () => executeSearch(pageSearchInput.value, tab.id));
+                    if(pageSearchInput) pageSearchInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && pageSearchInput) executeSearch(pageSearchInput.value, tab.id); });
+                    if(pageFeelingLuckyButton) pageFeelingLuckyButton.addEventListener('click', () => showMessage("Feeling lucky (not implemented)"));
+
+                } else if (tab.type === 'search-results') {
+                    viewContainer.innerHTML = `
+                        <div id="resultsPageContainerInTab-${tab.id}" class="results-page-container active" style="padding: 1rem 0; width:100%;">
+                            <div id="loader-${tab.id}" class="loader" style="display: none;"></div>
+                            <div id="resultsContentWrapper-${tab.id}" class="results-content-wrapper"></div>
+                        </div>`;
+                    if(headerSearchBarContainer) headerSearchBarContainer.style.display = 'flex';
+                    if(headerSearchInput) headerSearchInput.value = tab.query || '';
+                    document.title = `${tab.query || 'Search'} - Lumina Search`;
+                    if (tab.results && tab.results.length > 0) {
+                        displayResults(tab.results, tab.id);
+                    } else if (tab.query) { 
+                        const resultsWrapper = viewContainer.querySelector(`#resultsContentWrapper-${tab.id}`);
+                        if(resultsWrapper) resultsWrapper.innerHTML = `<p>Loading results for "${tab.query}"...</p>`;
+                        if (tab.results) displayResults(tab.results, tab.id); // Display if already fetched
+                        else if (!tab.isLoading) executeSearch(tab.query, tab.id); // Fetch if not loading and no results
+                    }
+                } else if (tab.type === 'app') {
+                    viewContainer.innerHTML = `<div id="appViewContainerInTab-${tab.id}" class="app-view-container active" style="width:100%;"><div id="appViewContent-${tab.id}" class="app-view-content"></div></div>`;
+                    renderAppView(tab.appId, tab.id);
+                    const appData = mockApps.find(app => app.id === tab.appId);
+                    document.title = appData ? `${appData.name} - Lumina` : "Lumina App";
+                }
+                mainContentArea.appendChild(viewContainer);
+                renderTabs(); 
+                window.scrollTo(0, 0);
+                if(mainContentArea) mainContentArea.scrollTo(0,0);
+            } catch (e) {
+                console.error("Error in switchView:", e);
+                if(mainContentArea) mainContentArea.innerHTML = `<p class='text-red-500 p-4 text-center'>Error displaying page content. Please check console.</p>`;
+            }
+        }
+        
+        if (luminaHeaderLogoLink) {
+            luminaHeaderLogoLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                const existingSearchHomeTab = tabs.find(t => t.type === 'search-home');
+                if (existingSearchHomeTab) {
+                    activateTab(existingSearchHomeTab.id);
+                } else {
+                    createNewTab({ type: 'search-home', title: 'Lumina Search' });
+                }
+            });
+        }
+
+        // --- Tab Management ---
+        function createNewTab(options = {}) {
+            try {
+                const tabId = `tab-${nextTabId++}`;
+                const newTab = {
+                    id: tabId,
+                    type: options.type || 'search-home',
+                    title: options.title || 'New Tab',
+                    query: options.query || '',
+                    results: options.results || null,
+                    appId: options.appId || null,
+                    isLoading: false,
+                };
+                tabs.push(newTab);
+                activateTab(tabId); 
+                return newTab;
+            } catch (e) {
+                console.error("Error in createNewTab:", e);
+                showMessage("Error creating new tab.", 5000);
+                return null;
+            }
+        }
+
+        function renderTabs() { 
+            if (!tabBarEl) return;
+            const existingTabElements = tabBarEl.querySelectorAll('.tab-item');
+            existingTabElements.forEach(el => el.remove());
+            tabs.forEach(tab => {
+                const tabElement = document.createElement('div'); tabElement.className = 'tab-item';
+                tabElement.dataset.tabId = tab.id;
+                if (tab.id === activeTabId) tabElement.classList.add('active');
+                const titleSpan = document.createElement('span'); titleSpan.className = 'tab-title';
+                titleSpan.textContent = tab.title.length > 15 ? tab.title.substring(0,12) + '...' : tab.title;
+                titleSpan.title = tab.title; 
+                tabElement.appendChild(titleSpan);
+                const closeButton = document.createElement('button'); closeButton.innerHTML = '&times;';
+                closeButton.className = 'tab-close-button'; closeButton.title = 'Close tab';
+                closeButton.onclick = (e) => { e.stopPropagation(); closeTab(tab.id); };
+                tabElement.appendChild(closeButton);
+                tabElement.onclick = () => activateTab(tab.id);
+                if(addTabButton) tabBarEl.insertBefore(tabElement, addTabButton); 
+                else tabBarEl.appendChild(tabElement); 
+            });
+        }
+        
+        function activateTab(tabId) { 
+            try {
+                if (!tabs.find(t => t.id === tabId)) { 
+                    if (tabs.length > 0) tabId = tabs[0].id; 
+                    else { createNewTab({ type: 'search-home', title: 'Lumina Search' }); return; }
+                }
+                activeTabId = tabId;
+                switchView(tabId); 
+            } catch (e) {
+                console.error("Error in activateTab:", e);
+                showMessage("Error switching tab.", 5000);
+            }
+        }
+
+        function closeTab(tabId) { 
+            try {
+                tabs = tabs.filter(t => t.id !== tabId);
+                if(tabBarEl) {
+                    const tabElement = tabBarEl.querySelector(`.tab-item[data-tab-id="${tabId}"]`);
+                    if (tabElement) tabElement.remove();
+                }
+                const viewElement = document.getElementById(`view-${tabId}`);
+                if(viewElement) viewElement.remove();
+
+                if (activeTabId === tabId) {
+                    activeTabId = null; 
+                    if (tabs.length > 0) activateTab(tabs[tabs.length - 1].id); 
+                    else createNewTab({ type: 'search-home', title: 'Lumina Search' });
+                } else if (tabs.length === 0) {
+                     createNewTab({ type: 'search-home', title: 'Lumina Search' });
+                }
+                renderTabs(); 
+            } catch (e) {
+                console.error("Error in closeTab:", e);
+                showMessage("Error closing tab.", 5000);
+            }
+        }
+        
+        if(addTabButton) addTabButton.addEventListener('click', () => createNewTab({type: 'search-home', title: 'New Tab'}));
+
+
+        // --- Panel Management & UI Updates ---
+        function closeAllPanels() { 
+            if (currentOpenPanel && panels[currentOpenPanel]) { panels[currentOpenPanel].style.display = 'none'; }
+            currentOpenPanel = null; 
+        }
+        function togglePanel(panelName) { 
+            if (currentOpenPanel === panelName) closeAllPanels();
+            else { closeAllPanels(); if(panels[panelName]) {panels[panelName].style.display = 'block'; currentOpenPanel = panelName;} } 
+        }
+        Object.keys(headerIcons).forEach(key => {
+            if (headerIcons[key]) { headerIcons[key].addEventListener('click', (e) => { e.stopPropagation(); togglePanel(key); }); }
+        });
+        document.addEventListener('click', (e) => { 
+            const isPanelClick = currentOpenPanel && panels[currentOpenPanel] && panels[currentOpenPanel].contains(e.target);
+            const isHeaderIconClick = Object.values(headerIcons).some(icon => icon && icon.contains(e.target));
+            if (!isPanelClick && !isHeaderIconClick) closeAllPanels(); 
+        });
+
+        function updateAccountUI() { 
+            if (!isAuthReady) return;
+            if(loggedInUserIdDisplay) loggedInUserIdDisplay.textContent = `User ID: ${userId ? userId.substring(0,12)+'...' : 'N/A'}`;
+            const initial = loggedInUserEmailSimulated ? loggedInUserEmailSimulated.substring(0, 1).toUpperCase() : '';
+            const bgColor = getInitialColor(initial);
+            if (loggedInUserEmailSimulated) {
+                if(accountIconDefault) accountIconDefault.style.display = 'none'; 
+                if(accountIconLoggedIn) { accountIconLoggedIn.style.display = 'flex'; accountIconLoggedIn.textContent = initial; accountIconLoggedIn.style.backgroundColor = bgColor; }
+                if(loggedInUserIconLarge) { loggedInUserIconLarge.textContent = initial; loggedInUserIconLarge.style.backgroundColor = bgColor; }
+                if(accountPanelTitle) accountPanelTitle.textContent = loggedInUserEmailSimulated;
+                if(loggedInEmailDisplay) loggedInEmailDisplay.textContent = `Hi, ${loggedInUserEmailSimulated.split('@')[0]}!`;
+                if(accountSignInView) accountSignInView.style.display = 'none'; 
+                if(accountLoggedInView) accountLoggedInView.style.display = 'block';
+            } else {
+                if(accountIconDefault) accountIconDefault.style.display = 'block'; 
+                if(accountIconLoggedIn) accountIconLoggedIn.style.display = 'none';
+                if(accountPanelTitle) accountPanelTitle.textContent = 'Sign In';
+                if(accountSignInView) accountSignInView.style.display = 'block'; 
+                if(accountLoggedInView) accountLoggedInView.style.display = 'none';
+            }
+        }
+        function getInitialColor(initial) { 
+             if (!initial) return '#757575'; 
+            const colors = ['#4285F4', '#EA4335', '#34A853', '#FBBC05', '#5e35b1', '#039be5', '#e53935', '#00897b'];
+            const charCode = initial.charCodeAt(0);
+            return colors[charCode % colors.length];
+        }
+        if(addAccountButton) addAccountButton.addEventListener('click', async () => { 
+            if (!isAuthReady || !userId || !auth?.currentUser) { showMessage("Auth not ready or user not signed in."); return; }
+            const email = accountEmailInput.value.trim();
+            if (email) {
+                loggedInUserEmailSimulated = email;
+                const userProfileDocRef = doc(db, `artifacts/${appId}/users/${userId}/lumina_profile/main`);
+                try { await setDoc(userProfileDocRef, { simulatedEmail: email }, { merge: true }); showMessage(`Signed in as ${email}`);
+                } catch (e) { console.error("Error saving email:", e); showMessage("Error saving account info."); }
+                updateAccountUI(); accountEmailInput.value = ''; closeAllPanels();
+            } else { showMessage("Please enter an email address."); }
+        });
+        if(signOutButton) signOutButton.addEventListener('click', async () => { 
+            if (!isAuthReady || !userId || !auth?.currentUser) { showMessage("Auth not ready or user not signed in."); return; }
+            const oldEmail = loggedInUserEmailSimulated; loggedInUserEmailSimulated = null;
+            const userProfileDocRef = doc(db, `artifacts/${appId}/users/${userId}/lumina_profile/main`);
+            try { await setDoc(userProfileDocRef, { simulatedEmail: null }, { merge: true }); showMessage(`Signed out ${oldEmail || ''}`);
+            } catch (e) { console.error("Error clearing email:", e); }
+            updateAccountUI(); closeAllPanels();
+        });
+        
+        function applyTheme(theme) { 
+            if (theme === 'dark') { document.body.classList.add('dark'); localStorage.setItem('theme', 'dark'); }
+            else if (theme === 'light') { document.body.classList.remove('dark'); localStorage.setItem('theme', 'light'); }
+            else { localStorage.removeItem('theme'); if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) { document.body.classList.add('dark'); } else { document.body.classList.remove('dark');} }
+        }
+        if(switchToLightButton) switchToLightButton.addEventListener('click', () => { applyTheme('light'); closeAllPanels(); });
+        if(switchToDarkButton) switchToDarkButton.addEventListener('click', () => { applyTheme('dark'); closeAllPanels(); });
+        if(switchToSystemButton) switchToSystemButton.addEventListener('click', () => { applyTheme('system'); closeAllPanels(); });
+        const currentSavedTheme = localStorage.getItem('theme');
+        if (currentSavedTheme) applyTheme(currentSavedTheme); else applyTheme('system');
+        window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => { if (!localStorage.getItem('theme')) applyTheme('system'); });
+
+        // --- Settings Panel Interactivity ---
+        const safeSearchToggle = document.getElementById('safeSearchToggle');
+        const resultsPerPageSelect = document.getElementById('resultsPerPageSelect');
+        if(safeSearchToggle) { 
+            safeSearchToggle.checked = localStorage.getItem('luminaSafeSearch') === 'true';
+            safeSearchToggle.addEventListener('change', (e) => {
+                localStorage.setItem('luminaSafeSearch', e.target.checked);
+                showMessage(`SafeSearch ${e.target.checked ? 'enabled' : 'disabled'} (visual only).`);
+            });
+        }
+        if(resultsPerPageSelect) { 
+            resultsPerPageSelect.value = localStorage.getItem('luminaResultsPerPage') || '10';
+            resultsPerPageSelect.addEventListener('change', (e) => {
+                localStorage.setItem('luminaResultsPerPage', e.target.value);
+                showMessage(`Results per page set to ${e.target.value} (visual only).`);
+            });
+        }
+
+        function showMessage(message, duration = 3000) { 
+            if (!messageBox) return;
+            messageBox.textContent = message; messageBox.style.display = 'block';
+            setTimeout(() => { messageBox.style.display = 'none'; }, duration);
+        }
+
+        // --- Search Functionality ---
+        async function executeSearch(query, tabIdToUpdate) { 
+            try {
+                if (!query) { showMessage("Please enter a search term."); return; }
+                
+                let targetTab;
+                if (tabIdToUpdate) { targetTab = tabs.find(t => t.id === tabIdToUpdate); }
+                
+                const activeTab = tabs.find(t => t.id === activeTabId);
+                if (!targetTab && activeTab && activeTab.type === 'search-home') {
+                    targetTab = activeTab; targetTab.type = 'search-results'; 
+                } else if (!targetTab) {
+                    targetTab = createNewTab({ type: 'search-results', query: query, title: `Search: ${query.substring(0,10)}...` });
+                    if (!targetTab) return; 
+                }
+
+                targetTab.query = query; targetTab.title = `Search: ${query.substring(0,10)}...`;
+                targetTab.isLoading = true; targetTab.results = null; 
+
+                activateTab(targetTab.id); 
+
+                const loaderEl = document.getElementById(`loader-${targetTab.id}`); 
+                if(loaderEl) loaderEl.style.display = 'block';
+                else { 
+                    const currentViewLoader = mainContentArea.querySelector(`#loader-${targetTab.id}`);
+                    if(currentViewLoader) currentViewLoader.style.display = 'block';
+                }
+                
+                if (headerSearchBarContainer && headerSearchBarContainer.style.display === 'flex' && headerSearchInput) {
+                    headerSearchInput.value = query;
+                }
+
+                const promptText = `Generate 5 realistic-looking Google search engine results for the query: "${query}". For each result, provide a title, a plausible URL (e.g., https://www.example.com/some-page), and a short descriptive snippet (1-2 sentences). Do NOT include any introductory or concluding text, just the JSON array.`;
+                const schema = { type: "ARRAY", items: { type: "OBJECT", properties: { "title": { "type": "STRING" }, "url": { "type": "STRING" }, "snippet": { "type": "STRING" } }, required: ["title", "url", "snippet"] } };
+                const payload = { contents: [{ role: "user", parts: [{ text: promptText }] }], generationConfig: { responseMimeType: "application/json", responseSchema: schema } };
+
+                const response = await fetch(geminiApiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                if (!response.ok) { const errData = await response.json().catch(()=>({})); throw new Error(`API Error ${response.status}: ${errData.error?.message || response.statusText}`); }
+                const result = await response.json();
+                if (result.candidates && result.candidates[0]?.content?.parts?.[0]?.text) {
+                    const jsonText = result.candidates[0].content.parts[0].text;
+                    try { targetTab.results = JSON.parse(jsonText); } 
+                    catch (parseError) { console.error("Error parsing JSON:", parseError); targetTab.results = { error: "Error parsing results." }; }
+                } else { targetTab.results = { error: "No results found." }; }
+            } catch (error) { 
+                console.error('Search error:', error); 
+                if (targetTab) targetTab.results = { error: `Search Error: ${error.message}` }; 
+                else showMessage(`Search Error: ${error.message}`);
+            } finally { 
+                if (targetTab) {
+                    targetTab.isLoading = false;
+                    if (activeTabId === targetTab.id) { switchView(targetTab.id); }
+                }
+            }
+        }
+
+
+        function displayResults(results, tabId) { 
+            const resultsWrapper = document.getElementById(`resultsContentWrapper-${tabId}`);
+            if (!resultsWrapper) { console.warn("Results wrapper not found for tab:", tabId); return; }
+            resultsWrapper.innerHTML = ''; 
+            if (results.error) { resultsWrapper.innerHTML = `<p class="text-red-500 p-4">${results.error}</p>`; return; }
+            if (!results || results.length === 0) { resultsWrapper.innerHTML = '<p class="p-4">No results found for your query.</p>'; return; }
+            results.forEach(result => {
+                const resultDiv = document.createElement('div'); resultDiv.className = 'result-item';
+                const link = document.createElement('a'); link.href = result.url || '#'; link.target = '_blank'; link.rel = 'noopener noreferrer';
+                const urlBreadcrumb = document.createElement('div'); urlBreadcrumb.className = 'result-url-breadcrumb';
+                try { const urlObj = new URL(result.url); let pathDisplay = urlObj.pathname.substring(1).split('/').filter(Boolean).join(' > '); urlBreadcrumb.textContent = `${urlObj.protocol}//${urlObj.hostname}${pathDisplay ? ' > ' + pathDisplay.replace(/[-_]/g, ' ') : ''}`; } 
+                catch { urlBreadcrumb.textContent = result.url || 'No URL'; }
+                const titleElement = document.createElement('h3'); titleElement.className = 'result-title'; titleElement.textContent = result.title || 'Untitled';
+                const snippetElement = document.createElement('p'); snippetElement.className = 'result-snippet'; snippetElement.textContent = result.snippet || 'No snippet.';
+                link.appendChild(urlBreadcrumb); link.appendChild(titleElement);
+                resultDiv.appendChild(link); resultDiv.appendChild(snippetElement);
+                resultsWrapper.appendChild(resultDiv);
+            });
+        }
+        
+        if(headerSearchInput) headerSearchInput.addEventListener('keypress', (e) => { 
+            if (e.key === 'Enter') {
+                const activeTab = tabs.find(t => t.id === activeTabId);
+                if (activeTab) executeSearch(headerSearchInput.value, activeTab.id);
+            }
+        });
+
+        function renderAppView(appId, tabId) { 
+            const appContentEl = document.getElementById(`appViewContent-${tabId}`);
+            if(!appContentEl) { console.warn("App content element not found for tab:", tabId); return; }
+            const appData = mockApps.find(app => app.id === appId);
+            if (appData) {
+                let content = `<h2>${appData.name}</h2>`;
+                if (appId === 'mail') { 
+                    content += `<p>Welcome to Lumina Mail. Your inbox is looking very clean today!</p>
+                                <div class="placeholder-grid">
+                                    ${['Primary Inbox (3 unread)', 'Social Updates', 'Promotions', 'Drafts (1)', 'Sent Items', 'Spam Folder'].map(item => `<div class="placeholder-item"><span class="placeholder-item-title">${item}</span><p class="text-xs mt-2">Mock content for ${item.toLowerCase()}.</p></div>`).join('')}
+                                </div>`;
+                } else if (appId === 'images') { 
+                     content += `<p>Discover beautiful images with Lumina Images. Search for something specific or browse categories.</p>
+                                <div class="search-bar-wrapper my-4"> <div class="search-input-container">
+                                        <input type="text" placeholder="Search Lumina Images..." class="w-full py-2 px-3">
+                                        <button class="search-action-button !m-1 !h-auto !py-1.5">Search Images</button>
+                                    </div>
+                                </div>
+                                <div class="placeholder-grid">
+                                    ${['Landscapes', 'Cityscapes', 'Abstract Art', 'Portraits', 'Wildlife', 'Food & Drink', 'Technology', 'Nature'].map(item => `<div class="placeholder-item bg-gray-200 dark:bg-gray-700 flex items-center justify-center"><span class="placeholder-item-title text-center">${item}</span></div>`).join('')}
+                                </div>`;
+                } else { 
+                    content += `<p>This is a placeholder for the ${appData.name} application. Full functionality coming soon!</p>
+                                <div class="placeholder-grid">
+                                    ${Array(6).fill(0).map((_, i) => `<div class="placeholder-item"><span class="placeholder-item-title">Feature ${i+1}</span><p class="text-xs mt-1">Explore this mock feature area. More details will be available soon.</p></div>`).join('')}
+                                </div>`;
+                }
+                appContentEl.innerHTML = content;
+            } else { appContentEl.innerHTML = `<h2>App not found</h2><p>The requested application could not be loaded.</p>`; }
+        }
+        
+        const headerLinkMail = document.getElementById('headerLinkMail');
+        const headerLinkImages = document.getElementById('headerLinkImages');
+        if(headerLinkMail) headerLinkMail.addEventListener('click', (e) => { e.preventDefault(); createNewTab({type: 'app', appId: 'mail', title: 'Lumina Mail'}); });
+        if(headerLinkImages) headerLinkImages.addEventListener('click', (e) => { e.preventDefault(); createNewTab({type: 'app', appId: 'images', title: 'Lumina Images'}); });
+        if(footerSettingsLink) footerSettingsLink.addEventListener('click', (e) => { e.preventDefault(); togglePanel('settings'); });
+
+        function populateAppLauncher() { 
+            const grid = panels.appLauncher?.querySelector('.app-launcher-grid'); // Optional chaining
+            if (!grid) return; 
+            grid.innerHTML = ''; 
+            mockApps.forEach(app => {
+                const item = document.createElement('a'); item.href = app.link; item.className = 'app-item';
+                item.title = app.name; 
+                item.innerHTML = `${app.icon}<span>${app.name}</span>`;
+                item.onclick = (e) => { 
+                    e.preventDefault(); 
+                    createNewTab({type: 'app', appId: app.id, title: `Lumina ${app.name}`});
+                    closeAllPanels(); 
+                };
+                grid.appendChild(item);
+            });
+        }
+        
+        // --- Initializations ---
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log("DOM fully loaded. Initializing Lumina...");
+            
+            const criticalElementsCheck = { tabBarEl, mainContentArea, pageFooter, panels, headerIcons, accountIconDefault, accountIconLoggedIn, loggedInUserIconLarge, accountEmailInput, addAccountButton, signOutButton, accountPanelTitle, accountSignInView, accountLoggedInView, loggedInEmailDisplay, loggedInUserIdDisplay, switchToLightButton, switchToDarkButton, switchToSystemButton, luminaHeaderLogoLink, headerSearchBarContainer, headerSearchInput, addTabButton, messageBox, footerSettingsLink};
+            for (const key in criticalElementsCheck) {
+                if (!criticalElementsCheck[key] && !(criticalElementsCheck[key] instanceof NodeList && criticalElementsCheck[key].length === 0) && typeof criticalElementsCheck[key] !== 'object' ) { 
+                    console.error(`Lumina Critical DOM element missing: ${key}. Initialization aborted.`);
+                    if(messageBox) showMessage("Page failed to load correctly. Please refresh.", 20000);
+                    return; 
+                }
+            }
+            
+            await initializeAuth(); 
+            populateAppLauncher();
+            
+            setTimeout(() => {
+                if (tabs.length === 0 && isAuthReady) { 
+                    console.warn("No tabs created after auth timeout, creating fallback search tab.");
+                    createNewTab({ type: 'search-home', title: 'Lumina Search' });
+                }
+            }, 2500); 
+            console.log("Lumina initialization script finished.");
+        });
+
+    </script>
+</body>
+</html>
